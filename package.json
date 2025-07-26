@@ -1,0 +1,35 @@
+{
+  "name": "icm-contracts-deployment",
+  "version": "1.0.0",
+  "description": "JavaScript deployment scripts for ICM contracts",
+  "main": "scripts/deploy.js",
+  "scripts": {
+    "deploy": "node scripts/deploy.js",
+    "register": "node scripts/register.js",
+    "test": "node scripts/test.js",
+    "monitor": "node scripts/monitor.js",
+    "setup-relayer": "node scripts/setup-relayer.js",
+    "start-relayer": "./scripts/start-relayer.sh",
+    "start-relayer-docker": "./scripts/start-relayer-docker.sh",
+    "monitor-relayer": "./scripts/monitor-relayer.sh"
+  },
+  "dependencies": {
+    "ethers": "^6.8.0",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.0",
+    "chalk": "^4.1.2",
+    "ora": "^5.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0"
+  },
+  "keywords": [
+    "avalanche",
+    "icm",
+    "ictt",
+    "teleporter",
+    "cross-chain"
+  ],
+  "author": "ICM Development Team",
+  "license": "MIT"
+} 

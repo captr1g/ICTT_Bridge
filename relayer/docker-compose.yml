@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  icm-relayer:
+    image: avaplatform/icm-relayer:latest
+    container_name: icm-relayer
+    restart: unless-stopped
+    volumes:
+      - ./relayer/relayer-config.json:/app/relayer-config.json:ro
+      - ./relayer/storage:/app/storage
+    command: ["--config-file", "/app/relayer-config.json"]
+    environment:
+      - LOG_LEVEL=info
+    networks:
+      - icm-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  icm-network:
+    driver: bridge
+
+volumes:
+  relayer-storage:
+    driver: local

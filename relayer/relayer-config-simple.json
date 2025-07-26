@@ -1,0 +1,34 @@
+{
+  "log-level": "debug",
+  "storage-location": "./relayer-storage",
+  "process-missed-blocks": true,
+  "source-blockchains": [
+    {
+      "subnet-id": "2ebCneCbwthjQ1rYT41nhd7M76Hc6YmosMAQrTFhBq8qeqh6tt",
+      "blockchain-id": "WxJtVSojQ1LpPguqJCq45NZutD8T8aZpnnAZTZyfPkNKrsjye",
+      "vm": "evm",
+      "rpc-endpoint": {
+        "base-url": "https://rpc.ulalo.xyz/34CjKI4QNj4VJKuT12/ext/bc/WxJtVSojQ1LpPguqJCq45NZutD8T8aZpnnAZTZyfPkNKrsjye/rpc"
+      },
+      "message-contracts": {
+        "0x151dAc3FFe47AE025DCf0Aa52674411Bb13DC3Ab": {
+          "message-format": "teleporter",
+          "settings": {
+            "reward-address": "0x0000000000000000000000000000000000000000"
+          }
+        }
+      }
+    }
+  ],
+  "destination-blockchains": [
+    {
+      "subnet-id": "11111111111111111111111111111111LpoYY",
+      "blockchain-id": "yH8D7ThNJkxmtkuv2jgBa4P1Rn3Qpr4pPr7QYNfcdoS6k6HWp",
+      "vm": "evm",
+      "rpc-endpoint": {
+        "base-url": "https://endpoints.omniatech.io/v1/avax/fuji/public"
+      },
+      "account-private-key": "df8d787043c1b26bcd669d903ecff89937626b82c4a53f0f8fe2a6232e69aff2"
+    }
+  ]
+} 
