@@ -6,8 +6,8 @@ services:
     container_name: icm-relayer
     restart: unless-stopped
     volumes:
-      - ./relayer/relayer-config.json:/app/relayer-config.json:ro
-      - ./relayer/storage:/app/storage
+      - ./relayer-config.json:/app/relayer-config.json:ro
+      - ./relayer-storage:/app/storage
     command: ["--config-file", "/app/relayer-config.json"]
     environment:
       - LOG_LEVEL=info

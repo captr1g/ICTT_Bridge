@@ -1,0 +1,91 @@
+{
+  "log-level": "debug",
+  "p-chain-api": {
+    "base-url": "https://api.avax-test.network",
+    "query-parameters": {},
+    "http-headers": {}
+  },
+  "info-api": {
+    "base-url": "https://api.avax-test.network",
+    "query-parameters": {},
+    "http-headers": {}
+  },
+  "storage-location": "./relayer-storage",
+  "process-missed-blocks": true,
+  "source-blockchains": [
+    {
+      "subnet-id": "11111111111111111111111111111111LpoYY",
+      "blockchain-id": "yH8D7ThNJkxmtkuv2jgBa4P1Rn3Qpr4pPr7QYNfcdoS6k6HWp",
+      "vm": "evm",
+      "rpc-endpoint": {
+        "base-url": "https://endpoints.omniatech.io/v1/avax/fuji/public",
+        "query-parameters": {},
+        "http-headers": {}
+      },
+      "ws-endpoint": {
+        "base-url": "wss://endpoints.omniatech.io/v1/avax/fuji/public/ws",
+        "query-parameters": {},
+        "http-headers": {}
+      },
+      "message-contracts": {
+        "0xCCa6fA136d6aa547aBb0E724eFE6D911620a50a5": {
+          "message-format": "teleporter",
+          "settings": {
+            "reward-address": "0x0000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "subnet-id": "2ebCneCbwthjQ1rYT41nhd7M76Hc6YmosMAQrTFhBq8qeqh6tt",
+      "blockchain-id": "WxJtVSojQ1LpPguqJCq45NZutD8T8aZpnnAZTZyfPkNKrsjye",
+      "vm": "evm",
+            "rpc-endpoint": {
+        "base-url": "https://rpc.ulalo.xyz/34CjKI4QNj4VJKuT12/ext/bc/WxJtVSojQ1LpPguqJCq45NZutD8T8aZpnnAZTZyfPkNKrsjye/rpc",
+        "query-parameters": {},
+        "http-headers": {}
+      },
+      "ws-endpoint": {
+        "base-url": "wss://rpc.ulalo.xyz/34CjKI4QNj4VJKuT12/ext/bc/WxJtVSojQ1LpPguqJCq45NZutD8T8aZpnnAZTZyfPkNKrsjye/ws",
+        "query-parameters": {},
+        "http-headers": {}
+      },
+      "message-contracts": {
+        "0x13C0d8100b07800a3A265FdB5E48c40654751753": {
+          "message-format": "teleporter",
+          "settings": {
+            "reward-address": "0x0000000000000000000000000000000000000000"
+          }
+        }
+      }
+    }
+  ],
+  "destination-blockchains": [
+    {
+      "subnet-id": "11111111111111111111111111111111LpoYY",
+      "blockchain-id": "yH8D7ThNJkxmtkuv2jgBa4P1Rn3Qpr4pPr7QYNfcdoS6k6HWp",
+      "vm": "evm",
+      "rpc-endpoint": {
+        "base-url": "https://endpoints.omniatech.io/v1/avax/fuji/public",
+        "query-parameters": {},
+        "http-headers": {}
+      },
+      "kms-key-id": "",
+      "kms-aws-region": "",
+      "account-private-key": "df8d787043c1b26bcd669d903ecff89937626b82c4a53f0f8fe2a6232e69aff2"
+    },
+    {
+      "subnet-id": "2ebCneCbwthjQ1rYT41nhd7M76Hc6YmosMAQrTFhBq8qeqh6tt",
+      "blockchain-id": "WxJtVSojQ1LpPguqJCq45NZutD8T8aZpnnAZTZyfPkNKrsjye",
+      "vm": "evm",
+      "rpc-endpoint": {
+        "base-url": "https://rpc.ulalo.xyz/34CjKI4QNj4VJKuT12/ext/bc/WxJtVSojQ1LpPguqJCq45NZutD8T8aZpnnAZTZyfPkNKrsjye/rpc",
+        "query-parameters": {},
+        "http-headers": {}
+      },
+      "kms-key-id": "",
+      "kms-aws-region": "",
+      "account-private-key": "df8d787043c1b26bcd669d903ecff89937626b82c4a53f0f8fe2a6232e69aff2"
+    }
+  ]
+}

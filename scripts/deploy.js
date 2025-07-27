@@ -374,6 +374,221 @@ class ICTTDeployer {
         console.log(chalk.green('\n📄 Deployment summary saved to deployed_addresses/deployment_summary.json'));
     }
 
+    /**
+     * Manual One-by-One Chain Registration
+     * This approach manually registers each chain with the other, ensuring reliable cross-chain setup
+     */
+    async performManualRegistration() {
+        console.log(chalk.bold.yellow('\n🔗 Starting Manual Chain Registration Process'));
+        console.log(chalk.yellow('========================================'));
+        
+        try {
+            // Step 1: Register NativeTokenRemote (Subnet) with ERC20TokenHome (Fuji)
+            await this.registerSubnetWithFuji();
+            
+            // Step 2: Monitor registration status
+            await this.monitorRegistrationStatus();
+            
+            // Step 3: Add collateral if registration is complete
+            await this.addCollateralIfReady();
+            
+            // Step 4: Verify complete setup
+            await this.verifyRegistrationComplete();
+            
+            console.log(chalk.bold.green('\n🎉 Manual Registration Complete!'));
+            
+        } catch (error) {
+            console.error(chalk.red('\n❌ Manual registration failed:'), error.message);
+            console.log(chalk.yellow('\n💡 This is normal for cross-chain operations. Please:'));
+            console.log(chalk.white('1. Ensure ICM relayer is running'));
+            console.log(chalk.white('2. Wait 1-5 minutes for cross-chain processing'));
+            console.log(chalk.white('3. Re-run registration if needed'));
+        }
+    }
+
+    async registerSubnetWithFuji() {
+        const spinner = ora('Registering NativeTokenRemote (Subnet) with ERC20TokenHome (Fuji)...').start();
+        
+        try {
+            // Load contract instance
+            const nativeTokenRemoteAddress = this.deployedAddresses.subnet_NativeTokenRemote;
+            const nativeTokenRemoteAbi = this.loadABI('NativeTokenRemote');
+            const nativeTokenRemote = new ethers.Contract(
+                nativeTokenRemoteAddress,
+                nativeTokenRemoteAbi,
+                this.wallets.subnet
+            );
+
+            // Send registration transaction
+            const feeInfo = {
+                feeTokenAddress: ethers.constants.AddressZero,
+                amount: 0
+            };
+
+            const tx = await nativeTokenRemote.registerWithHome(feeInfo);
+            spinner.text = `Registration transaction sent: ${tx.hash}`;
+            
+            const receipt = await tx.wait();
+            
+            // Save registration details
+            this.registrationTx = {
+                hash: tx.hash,
+                blockNumber: receipt.blockNumber,
+                timestamp: new Date().toISOString()
+            };
+
+            // Save to file for monitoring
+            fs.writeFileSync(
+                'deployed_addresses/registration_status.json', 
+                JSON.stringify(this.registrationTx, null, 2)
+            );
+
+            spinner.succeed(`Registration transaction confirmed: ${tx.hash}`);
+            console.log(chalk.blue(`📤 Cross-chain message sent from Subnet to Fuji`));
+            console.log(chalk.blue(`📋 Block Number: ${receipt.blockNumber}`));
+            
+        } catch (error) {
+            spinner.fail('Registration transaction failed');
+            throw error;
+        }
+    }
+
+    async monitorRegistrationStatus() {
+        console.log(chalk.yellow('\n⏳ Monitoring Registration Status...'));
+        console.log(chalk.gray('Cross-chain messages typically take 1-5 minutes to process'));
+        
+        const maxAttempts = 30; // 30 attempts × 10 seconds = 5 minutes
+        let attempts = 0;
+        
+        while (attempts < maxAttempts) {
+            attempts++;
+            
+            try {
+                const isRegistered = await this.checkRegistrationStatus();
+                
+                if (isRegistered) {
+                    console.log(chalk.green('✅ Registration confirmed on Fuji!'));
+                    return true;
+                }
+                
+                process.stdout.write(chalk.gray(`.`));
+                await this.sleep(10000); // Wait 10 seconds
+                
+            } catch (error) {
+                // Still pending - this is expected
+                process.stdout.write(chalk.gray(`.`));
+                await this.sleep(10000);
+            }
+        }
+        
+        console.log(chalk.yellow('\n⚠️  Registration timeout reached'));
+        console.log(chalk.blue('💡 This is normal - cross-chain processing can take longer'));
+        console.log(chalk.blue('📋 The registration message was sent successfully'));
+        return false;
+    }
+
+    async checkRegistrationStatus() {
+        const erc20TokenHomeAddress = this.deployedAddresses.fuji_ERC20TokenHome;
+        const nativeTokenRemoteAddress = this.deployedAddresses.subnet_NativeTokenRemote;
+        
+        const erc20TokenHomeAbi = this.loadABI('ERC20TokenHome');
+        const erc20TokenHome = new ethers.Contract(
+            erc20TokenHomeAddress,
+            erc20TokenHomeAbi,
+            this.providers.fuji
+        );
+
+        try {
+            const result = await erc20TokenHome.getRegisteredRemote(
+                this.config.subnet.blockchainId,
+                nativeTokenRemoteAddress
+            );
+            
+            // If we get here without reverting, registration is complete
+            return true;
+        } catch (error) {
+            // Reversion means still not registered
+            return false;
+        }
+    }
+
+    async addCollateralIfReady() {
+        console.log(chalk.yellow('\n💰 Checking Collateral Requirements...'));
+        
+        try {
+            const isRegistered = await this.checkRegistrationStatus();
+            
+            if (!isRegistered) {
+                console.log(chalk.blue('📋 Registration still pending - skipping collateral for now'));
+                console.log(chalk.gray('💡 You can add collateral later using the addCollateral function'));
+                return;
+            }
+
+            // Registration is complete, add collateral
+            const spinner = ora('Adding collateral to ERC20TokenHome...').start();
+            
+            const erc20TokenHomeAddress = this.deployedAddresses.fuji_ERC20TokenHome;
+            const nativeTokenRemoteAddress = this.deployedAddresses.subnet_NativeTokenRemote;
+            
+            const erc20TokenHomeAbi = this.loadABI('ERC20TokenHome');
+            const erc20TokenHome = new ethers.Contract(
+                erc20TokenHomeAddress,
+                erc20TokenHomeAbi,
+                this.wallets.fuji
+            );
+
+            const collateralAmount = ethers.utils.parseEther('2.0'); // 2 ETH
+            
+            const tx = await erc20TokenHome.addCollateral(
+                this.config.subnet.blockchainId,
+                nativeTokenRemoteAddress,
+                { value: collateralAmount }
+            );
+
+            const receipt = await tx.wait();
+            
+            spinner.succeed(`Collateral added successfully: ${tx.hash}`);
+            console.log(chalk.green(`💰 Added ${ethers.utils.formatEther(collateralAmount)} ETH collateral`));
+            
+        } catch (error) {
+            console.log(chalk.yellow(`⚠️  Could not add collateral: ${error.message}`));
+            console.log(chalk.blue('💡 This is normal if registration is still processing'));
+        }
+    }
+
+    async verifyRegistrationComplete() {
+        console.log(chalk.yellow('\n🔍 Final Registration Verification...'));
+        
+        const checks = [
+            { name: 'Registration Status', fn: () => this.checkRegistrationStatus() },
+            { name: 'Fuji Contract Deployed', fn: () => this.verifyContractDeployed('fuji', 'erc20TokenHome') },
+            { name: 'Subnet Contract Deployed', fn: () => this.verifyContractDeployed('subnet', 'nativeTokenRemote') },
+        ];
+
+        for (const check of checks) {
+            try {
+                const result = await check.fn();
+                const status = result ? '✅' : '❌';
+                console.log(`${status} ${check.name}`);
+            } catch (error) {
+                console.log(`⏳ ${check.name}: Pending`);
+            }
+        }
+    }
+
+    async verifyContractDeployed(network, contractType) {
+        const address = this.deployedAddresses[`${network}_${contractType}`];
+        if (!address) return false;
+
+        const provider = this.providers[network];
+        const code = await provider.getCode(address);
+        return code !== '0x';
+    }
+
+    sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
     async deploy() {
         console.log(chalk.bold.blue('🚀 Starting ICTT Deployment Process\n'));
         console.log(chalk.yellow('================================'));
@@ -407,10 +622,18 @@ class ICTTDeployer {
             
             console.log(chalk.bold.green('\n🎉 ICTT Deployment Complete!'));
             console.log(chalk.yellow('================================'));
+            
+            // Phase 9: Manual Registration Process
+            console.log(chalk.bold.blue('\n🔗 Starting Registration Phase...'));
+            await this.performManualRegistration();
+            
+            console.log(chalk.bold.green('\n🎉 Complete ICTT Setup Finished!'));
+            console.log(chalk.yellow('================================'));
             console.log(chalk.blue('\n📋 Next Steps:'));
-            console.log(chalk.white('1. Run: npm run register'));
-            console.log(chalk.white('2. Wait for ICM relayer to process registration'));
-            console.log(chalk.white('3. Run: npm run test'));
+            console.log(chalk.white('1. Ensure ICM relayer is running for cross-chain messages'));
+            console.log(chalk.white('2. If registration is pending, wait 1-5 minutes'));
+            console.log(chalk.white('3. Run tests: npm run test'));
+            console.log(chalk.white('4. Monitor status: npm run monitor'));
             
         } catch (error) {
             console.error(chalk.red('\n❌ Deployment failed:'), error.message);

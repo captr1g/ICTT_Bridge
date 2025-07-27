@@ -10,7 +10,7 @@
     "query-parameters": {},
     "http-headers": {}
   },
-  "storage-location": "./relayer-storage",
+  "storage-location": "/tmp/icm-relayer-storage",
   "process-missed-blocks": true,
   "source-blockchains": [
     {
@@ -28,7 +28,7 @@
         "http-headers": {}
       },
       "message-contracts": {
-        "0x5899401fAaF1de41cAc5e482e69ad9a6118bDd97": {
+        "0x7261da51cC316C5e71443fea5cF6F6FEAC807Ebb": {
           "message-format": "teleporter",
           "settings": {
             "reward-address": "0x0000000000000000000000000000000000000000"
@@ -51,7 +51,7 @@
         "http-headers": {}
       },
       "message-contracts": {
-        "0x151dAc3FFe47AE025DCf0Aa52674411Bb13DC3Ab": {
+        "0xBb39b030c0B225B4Dc13d1dd692AE61C89416c2f": {
           "message-format": "teleporter",
           "settings": {
             "reward-address": "0x0000000000000000000000000000000000000000"

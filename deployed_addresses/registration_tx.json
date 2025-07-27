@@ -1,9 +1,0 @@
-{
-  "timestamp": "2025-07-26T12:02:30.731Z",
-  "transactionHash": "0xd8df4aa730200bf1a3f9ace93c74569155f7e3a3e79180481b5e2d688a2088f4",
-  "blockNumber": 11585,
-  "gasUsed": "155628",
-  "from": "0xa76966E6BF483EbAe1ce7838E642e6D95748C2C2",
-  "to": "0x0d31E3B13d3696BEfd20b2036199679f8a62EB70",
-  "network": "subnet"
-}

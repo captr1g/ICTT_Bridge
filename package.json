@@ -6,6 +6,7 @@
   "scripts": {
     "deploy": "node scripts/deploy.js",
     "register": "node scripts/register.js",
+    "register-chains": "node scripts/register-chains.js",
     "test": "node scripts/test.js",
     "monitor": "node scripts/monitor.js",
     "setup-relayer": "node scripts/setup-relayer.js",
